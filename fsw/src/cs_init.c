@@ -399,4 +399,6 @@ void CS_InitParsers(void)
             &CS_AppData.crc_final_value);
 
     CS_AppData.parser = h_sequence(crc_buffer, h_end_p(), NULL);
+
+    OS_MutSemGetIdByName(&CS_AppData.parser_mutex_id, "Parse Pool Mutex");
 }

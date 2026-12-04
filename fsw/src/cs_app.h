@@ -139,6 +139,9 @@ typedef struct
     /* CRC-16 Parser */
     HParser* parser;
 
+    /* Mutex protecting Hammer parse pool */
+    osal_id_t parser_mutex_id;
+
     /* Final CRC Value Memory areas used by Parser */
     uint32_t  crc_final_value;
 

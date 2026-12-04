@@ -83,11 +83,16 @@ uint32_t CRC_16_Parser_Calculate(const uint8_t* input_seq, size_t input_seq_size
     // Initialize the user_data
     CS_AppData.crc_final_value = InitCrcValue;
 
+#if defined(RTEMS_BUILD) && defined(STATIC_BUILD)
+    OS_MutSemTake(CS_AppData.parser_mutex_id);
+#endif
+
     // Execute parser
     __attribute__((unused))HParseResult *ip_result = h_parse(CS_AppData.parser, input_seq, input_seq_size);
 
 #if defined(RTEMS_BUILD) && defined(STATIC_BUILD)
     h_parse_pool_reset();
+    OS_MutSemGive(CS_AppData.parser_mutex_id);
 #elif !defined(RTEMS_BUILD) && !defined(STATIC_BUILD)
     h_parse_result_free(ip_result);
 #else
