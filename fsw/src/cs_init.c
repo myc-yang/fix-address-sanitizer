@@ -35,15 +35,6 @@
 #include "hammer.h"
 #include "glue.h"
 
-#if defined(RTEMS_BUILD) && defined(STATIC_BUILD)
-#include "static_alloc.h"
-#elif !defined(RTEMS_BUILD) && !defined(STATIC_BUILD)
-    // Neither are defined - this is OK
-#else
-    // Error: One is defined but not the other
-    #error "Both RTEMS_BUILD and STATIC_BUILD must be defined together, or neither should be defined"
-#endif
-
 #define CRC_INPUT_SIZE     4
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
@@ -404,16 +395,8 @@ HParsedToken* act_crc_buffer(const HParseResult *p, void *user_data){
 
 void CS_InitParsers(void)
 {
-#if defined(RTEMS_BUILD) && defined(STATIC_BUILD)
-    h_static_alloc_init();
-    h_default_allocator = h_grammar_allocator;
-    h_default_parse_allocator = h_parse_allocator;
-#endif
-
     H_ADRULE(crc_buffer, h_bytes(CRC_INPUT_SIZE),
             &CS_AppData.crc_final_value);
 
     CS_AppData.parser = h_sequence(crc_buffer, h_end_p(), NULL);
-
-
 }
